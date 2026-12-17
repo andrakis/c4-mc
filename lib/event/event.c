@@ -59,7 +59,7 @@ mc_event_init (GError **mcerror)
     }
 
     mc_event_grouplist =
-        g_tree_new_full ((GCompareDataFunc) g_ascii_strcasecmp,
+        g_tree_new_full (mc_event_compare_names,
                          NULL, (GDestroyNotify) g_free, (GDestroyNotify) g_tree_destroy);
 
     if (mc_event_grouplist == NULL)

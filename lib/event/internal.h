@@ -29,4 +29,13 @@ mc_event_callback_t *mc_event_is_callback_in_array (GPtrArray * callbacks,
                                                     gpointer event_init_data);
 
 /*** inline functions ****************************************************************************/
+/* a GCompareDataFunc: g_ascii_strcasecmp takes two arguments, and g_tree calls with three */
+static inline gint
+mc_event_compare_names (gconstpointer a, gconstpointer b, gpointer unused)
+{
+    (void) unused;
+
+    return g_ascii_strcasecmp ((const gchar *) a, (const gchar *) b);
+}
+
 #endif /* MC_EVENT_INTERNAL_H */

@@ -647,7 +647,12 @@ group_default_callback (Widget *w, Widget *sender, widget_msg_t msg, int parm, v
         return MSG_HANDLED;
 
     case MSG_DESTROY:
-        g_list_foreach (g->widgets, (GFunc) widget_destroy, NULL);
+        {
+            GList *l;
+
+            for (l = g->widgets; l != NULL; l = g_list_next (l))
+                widget_destroy (WIDGET (l->data));
+        }
         g_list_free (g->widgets);
         g->widgets = NULL;
         return MSG_HANDLED;
