@@ -1,0 +1,11 @@
+# mc.keymap -- Midnight Commander's keys, on C4IX (/etc/mc/mc.keymap; a user's
+# own is ~/.config/mc/mc.keymap). Every key is built into mc, and this has only
+# those upstream's mc.default.keymap, beside this file, gives otherwise: reading
+# that whole one at each start was a tenth of mc's start-up. Copy from it what
+# you want to change. (c4/keydiff.py, in mc's sources, says what differs.)
+
+[tree]
+Reread = f2; ctrl-r
+
+[editor]
+History = alt-shift-e

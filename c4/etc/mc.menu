@@ -1,0 +1,47 @@
+# mc.menu -- Midnight Commander's user menu, F2, on C4IX (/etc/mc/mc.menu; a
+# user's own is ~/.config/mc/menu, made by the menu's Command > Edit menu
+# file). Each entry is a key, its title, and shell commands under it.
+#
+#   %f the file under the bar, %t the tagged ones, %d this panel's directory,
+#   %D the other's; %{TEXT} asks for something; %view shows the output.
+#   +/= lines say when an entry is there, and = when it is the one chosen:
+#   f PATTERN the file's name, t r a regular file, t t files are tagged.
+shell_patterns=0
+
++ ! t t
+@       Do something on the current file
+        CMD=%{Enter command}
+        $CMD %f
+
++ t t
+@       Do something on the tagged files
+        CMD=%{Enter command}
+        for i in %t ; do
+            $CMD "$i"
+        done
+
+=+ f \.c$ & t r & ! t t
+c       Compile this C file (cc)
+        cc -O %f
+
+=+ f BUILD\.B4K$ | f \.b4k$
+b       Build what is here (b4ke)
+        b4ke
+
++ t r & ! t t
+a       Append file to opposite
+        cat %f >> %D/%f
+
++ t t
+A       Append files to opposite files
+        for i in %t ; do
+            cat "$i" >> %D/"$i"
+        done
+
+=+ f \.tar$ | f \.tar\.gz$ | f \.tgz$ & t r
+x       Extract this archive into the other panel's directory
+        tar xv -C %D %f
+
++ t r & ! t t
+s       Its CRC-32
+        crc32 %f

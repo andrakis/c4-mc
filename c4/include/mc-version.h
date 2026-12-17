@@ -1,0 +1,1 @@
+#define MC_CURRENT_VERSION "4.8.33"

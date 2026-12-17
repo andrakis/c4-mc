@@ -1,0 +1,13 @@
+# disk-sources.txt -- which of this repository's files C4IX's disk has, in
+# /usr/ports/mc: what its build compiles, for the IDE's Code tab, and the
+# licence. Not the translations, the tests, the manuals in other languages nor
+# the data, which is in /usr/share/mc.
+COPYING
+AUTHORS
+README.md
+c4.mk
+c4-images.sh
+c4ix.vfs.txt
+c4
+lib
+src

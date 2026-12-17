@@ -1,0 +1,4 @@
+# the ports whose libraries mc links with (c4's tools/ports.sh builds and links them first)
+ncurses
+glib
+pcre2

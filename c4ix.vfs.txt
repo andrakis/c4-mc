@@ -1,0 +1,13 @@
+# Midnight Commander (ports/mc): /bin/mc, and by their names its editor, viewer
+# and file comparison. In the desktop's Go menu, Accessories, in a Terminal.
+#@app Accessories|File Manager (mc)|mc
+mc: c4ix-mc.c4r
+mcedit: ilink(/bin/mc)
+mcview: ilink(/bin/mc)
+mcdiff: ilink(/bin/mc)
+# ... its settings, its keys and what it runs for a file (c4/etc)
+#@in /etc
+mc/: hostdir(c4ix-mc/etc/)
+# ... and its help, skins and syntax files, read as they are asked for
+#@in /usr/share
+mc/: hostdir(c4ix-mc/share/)
