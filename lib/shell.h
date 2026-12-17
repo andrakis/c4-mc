@@ -20,7 +20,8 @@ typedef enum
     SHELL_ZSH,
     SHELL_FISH,
     SHELL_KSH,                  /* Public Domain Korn shell (pdksh) and variants */
-    SHELL_MKSH                  /* MirBSD Korn shell (mksh) */
+    SHELL_MKSH,                 /* MirBSD Korn shell (mksh) */
+    SHELL_C4IX                  /* C4IX's sh */
 } shell_type_t;
 
 /*** structures declarations (and typedefs of structures)*****************************************/

@@ -191,6 +191,10 @@ static char pty_buffer[PTY_BUFFER_SIZE] = "\0";
 /* To pass CWD info from the subshell to MC */
 static int subshell_pipe[2];
 
+/* C4IX's sh reads a line from this before each prompt: mc's word to go on, where it would send
+   SIGCONT to a shell that had stopped itself */
+static int subshell_go_pipe[2];
+
 /* To pass command buffer info from the subshell to MC */
 static int command_buffer_pipe[2];
 
@@ -426,6 +430,7 @@ init_subshell_child (const char *pty_name)
         /* TODO: Find a way to pass initfile to TCSH and FISH */
     case SHELL_TCSH:
     case SHELL_FISH:
+    case SHELL_C4IX:
         break;
 
     default:
@@ -444,6 +449,8 @@ init_subshell_child (const char *pty_name)
     dup2 (subshell_pty_slave, STDERR_FILENO);
 
     close (subshell_pipe[READ]);
+    if (mc_global.shell->type == SHELL_C4IX)
+        close (subshell_go_pipe[WRITE]);
 
     if (use_persistent_buffer)
         close (command_buffer_pipe[READ]);
@@ -480,6 +487,7 @@ init_subshell_child (const char *pty_name)
     case SHELL_TCSH:
     case SHELL_KSH:
     case SHELL_MKSH:
+    case SHELL_C4IX:
         execl (mc_global.shell->path, mc_global.shell->path, (char *) NULL);
         break;
 
@@ -530,6 +538,15 @@ static void
 synchronize (void)
 {
     sigset_t sigchld_mask, old_mask;
+
+    if (mc_global.shell->type == SHELL_C4IX)
+    {
+        /* It has written where it is, and waits (init_subshell_precmd) */
+        if (subshell_state != ACTIVE)
+            tcflush (subshell_pty_slave, TCIFLUSH);
+        write_all (subshell_go_pipe[WRITE], "\n", 1);
+        return;
+    }
 
     sigemptyset (&sigchld_mask);
     sigaddset (&sigchld_mask, SIGCHLD);
@@ -1243,6 +1260,11 @@ init_subshell_precmd (char *precmd, size_t buff_size)
                     command_buffer_pipe[WRITE], command_buffer_pipe[WRITE], subshell_pipe[WRITE]);
         break;
 
+    case SHELL_C4IX:
+        g_snprintf (precmd, buff_size, " PROMPT_COMMAND='pwd >&%d; read mc_go <&%d'\n",
+                    subshell_pipe[WRITE], subshell_go_pipe[READ]);
+        break;
+
     case SHELL_TCSH:
         g_snprintf (precmd, buff_size,
                     "set echo_style=both; "
@@ -1292,6 +1314,18 @@ subshell_name_quote (const char *s)
     GString *ret;
     const char *su, *n;
     const char *quote_cmd_start, *quote_cmd_end;
+
+    if (mc_global.shell->type == SHELL_C4IX)
+    {
+        /* It has no printf, and takes a name in single quotes as it is */
+        char *quoted;
+
+        quoted = g_shell_quote (s);
+        ret = g_string_new (s[0] == '-' ? "./" : "");
+        g_string_append (ret, quoted);
+        g_free (quoted);
+        return ret;
+    }
 
     if (mc_global.shell->type == SHELL_FISH)
     {
@@ -1591,7 +1625,8 @@ init_subshell (void)
                 return;
             }
         }
-        else if (pipe (subshell_pipe) != 0)     /* subshell_type is BASH, ASH_BUSYBOX, DASH or ZSH */
+        else if (pipe (subshell_pipe) != 0      /* subshell_type is BASH, ASH_BUSYBOX, DASH or ZSH */
+                 || (mc_global.shell->type == SHELL_C4IX && pipe (subshell_go_pipe) != 0))
         {
             perror (__FILE__ ": couldn't create pipe");
             mc_global.tty.use_subshell = FALSE;

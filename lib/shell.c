@@ -230,7 +230,11 @@ mc_shell_recognize_path (mc_shell_t *mc_shell)
     }
     else if (strstr (mc_shell->path, "/sh") != NULL)
     {
+#ifdef __c4_word__
+        mc_shell->type = SHELL_C4IX;
+#else
         mc_shell->type = SHELL_SH;
+#endif
         mc_shell->name = "sh";
     }
     else if (strstr (mc_shell->path, "/ash") != NULL || getenv ("BB_ASH_VERSION") != NULL)
