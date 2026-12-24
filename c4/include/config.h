@@ -86,7 +86,7 @@ typedef unsigned int major_t, minor_t;   /* as configure has them where there ar
 #define SIZEOF_OFF_T 8
 #else
 #define SIZEOF_LONG 4
-#define SIZEOF_OFF_T 4
+#define SIZEOF_OFF_T 8          /* off_t is a long long at 32 bits (plan-2gb A4) */
 #endif
 #define SIZEOF_UINTMAX_T 8
 
