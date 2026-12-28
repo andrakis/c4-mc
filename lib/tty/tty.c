@@ -132,7 +132,9 @@ tty_check_term (gboolean force_xterm)
         || strncmp (termvalue, "screen", 6) == 0
         || strncmp (termvalue, "tmux", 4) == 0
         || strncmp (termvalue, "contour", 7) == 0
-        || strcmp (termvalue, "c4ix") == 0;
+        /* C4IX: c4ix, its consoles, and c4ix-256color, its desktop's Terminal */
+        || strcmp (termvalue, "c4ix") == 0
+        || strncmp (termvalue, "c4ix-", 5) == 0;
     /* *INDENT-ON* */
 }
 

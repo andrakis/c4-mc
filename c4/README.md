@@ -42,7 +42,8 @@ Each is a commit of its own.
   pipe and reads a line from a second one, which mc writes where it would have
   sent the signal. Ctrl-O, commands from the command line and the panel following
   the shell's `cd` work as elsewhere.
-- **The terminal** (`lib/tty/tty.c`): `c4ix` is one like xterm. So mc does not
+- **The terminal** (`lib/tty/tty.c`): `c4ix` is one like xterm, and so is any
+  `c4ix-NAME`, like `c4ix-256color`, the desktop's Terminal. So mc does not
   stop for a key after each command, Ctrl-O works without the subshell, and the
   mouse is asked for.
 - **Callbacks** (`lib/event`, `lib/widget/group.c`) are called with as many
