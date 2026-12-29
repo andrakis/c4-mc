@@ -24,7 +24,8 @@ the sizes of directories and the prompt before mc's command line:
   10 columns narrower and 5 rows shorter, and mc must draw gcc's screen at that
   size.
 - **c4pc**: the c4pc console. C4IX on c4pc-host with the MMU.
-- **c4pc64**: the same on c4pc-host64w, the 64-bit disk's mc.
+- **c4pc64**: the same on c4pc-host64w, the 64-bit disk's mc: an LP64
+  program when c4 made that disk with `PORTS_LP64=1` (c4's plan-lp64 L8c).
 
 In each, Esc 0 must leave the shell's screen as it was with what was run from mc
 under it, and the file the steps edited must be gcc's, byte for byte (`crc32`).

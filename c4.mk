@@ -8,7 +8,10 @@
 # glib's and ncurses's headers, with a config.h written by hand (c4/include,
 # c4/README.md), and linked by c4-images.sh: /bin/mc, and mcedit, mcview and
 # mcdiff by its name. Twice: .mc/32 for the 32-bit disk and .mc/64 for c4pc's
-# 64-bit one, which takes the objects from there (c4-images.sh c4ix64).
+# 64-bit one, which takes the objects from there (c4-images.sh c4ix64); with
+# c4's PORTS_LP64=1, .mc/lp64 instead of .mc/64, the units -mlp64 (a 4-byte
+# int, c4's plan-lp64 L8c), which that disk links with the LP64 glib, PCRE2,
+# libiconv, libncurses and libc.
 MCP       := ports/mc
 ifneq ($(and $(wildcard ports/ncurses/c4.mk),$(wildcard ports/glib/c4.mk),$(wildcard ports/pcre2/c4.mk)),)
 MC_UNITS  := $(shell cat $(MCP)/c4/units.txt)
@@ -24,10 +27,11 @@ MC_FLAGS  := -O $(IMG_G) -mfuse -conforming -fno-builtin -c -D __C4IX_UNSIGNED_S
 define MC_RULES
 .mc/$(1)/%.c4o: $$(MCP)/%.c $$(MC_HDRS) $$(C4LC_LISP) .img_g | $(3)
 	@mkdir -p $$(@D)
-	$(2) $$(MC_FLAGS) $$< $$@ > /dev/null
+	$(2) $$(MC_FLAGS) $(4) $$< $$@ > /dev/null
 endef
-$(eval $(call MC_RULES,32,$(call lc32,-c 400000),$(LC32_BIN)))
-$(eval $(call MC_RULES,64,$(call lc64,-c 400000),$(LC64_BIN)))
+$(eval $(call MC_RULES,32,$(call lc32,-c 400000),$(LC32_BIN),))
+$(eval $(call MC_RULES,64,$(call lc64,-c 400000),$(LC64_BIN),))
+$(eval $(call MC_RULES,lp64,$(call lc64,-c 400000),$(LC64_BIN),-mlp64))
 
 # Its data as its "make install" has it: .mc/data/share, /usr/share/mc on the
 # disk, and .mc/data/etc, /etc/mc (c4/mkdata.sh); and the licences of what is in
@@ -44,7 +48,11 @@ MC_DATA_SRC := $(wildcard $(MCP)/misc/* $(MCP)/misc/skins/*.ini $(MCP)/misc/synt
 mc-objs: $(MC_UNITS:%.c=.mc/32/%.c4o) .mc/data.made
 PORT_OBJS += mc-objs
 PHONY += mc-objs
-.c4pc/disk64.tar: $(MC_UNITS:%.c=.mc/64/%.c4o) .mc/data.made
+ifeq ($(PORTS_LP64),1)
+.c4pc/disk64.tar: $(MC_UNITS:%.c=.mc/lp64/%.c4o) .mc/data.made $(MCP)/c4-images.sh
+else
+.c4pc/disk64.tar: $(MC_UNITS:%.c=.mc/64/%.c4o) .mc/data.made $(MCP)/c4-images.sh
+endif
 
 # ... and by gcc for the host, the reference test-mc holds C4IX's to: 32-bit,
 # as c4 is, with the same config.h, and glib, PCRE2 and ncurses built the same

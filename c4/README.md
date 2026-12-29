@@ -8,7 +8,7 @@ without them.
 
 | path | what it is |
 |---|---|
-| `c4.mk` | c4's rules: mc's units by c4lc for 32 and 64 bits (`.mc/32`, `.mc/64`), its data (`.mc/data`), `gcc -m32`'s build of the same (`.mc/host/mc`), `test-mc` |
+| `c4.mk` | c4's rules: mc's units by c4lc for 32 and 64 bits (`.mc/32`, `.mc/64`; `.mc/lp64` with `PORTS_LP64=1`), its data (`.mc/data`), `gcc -m32`'s build of the same (`.mc/host/mc`), `test-mc` |
 | `c4-images.sh` | its part of c4's image builds: mc linked, and its data put on the disk |
 | `c4ix.vfs.txt` | its block of C4IX's manifest: `/bin/mc`, `mcedit`, `mcview` and `mcdiff`, `/etc/mc`, `/usr/share/mc`, the Go menu's entry |
 | `c4/units.txt`, `c4/needs.txt` | the units, and the ports it needs first |
@@ -17,6 +17,15 @@ without them.
 | `c4/etc` | C4IX's own `mc.ext.ini`, `mc.menu` and `sfs.ini`, which name only what C4IX has, and `mc.keymap`, only the keys that are not built in (`c4/keydiff.py`) |
 | `c4/disk-sources.txt` | which of these files C4IX's disk has in `/usr/ports/mc` |
 | `c4/tests` | `test-mc` (its README.md) |
+
+At 64 bits mc is an ILP64 program, as the 64-bit disk's are, but with c4's
+`PORTS_LP64=1` an LP64 one (c4's plan-lp64 L8c): its units compiled `-mlp64`
+(a 4-byte `int`, as gcc -m64's), in `.mc/lp64`, and linked with the LP64
+copies of glib, PCRE2 and libiconv and with `/lib/lp64/libncurses.c4s` and
+`libc.c4s`. `config.h` needs nothing for it: its sizes (`long`, `off_t`) are
+8 under either model at 64 bits. `-D __C4IX_UNSIGNED_SIZE_T=2`, which the
+units have in each model, changes nothing under `-mlp64`, where `size_t` is
+`unsigned long` anyway.
 
 ## What it has
 
